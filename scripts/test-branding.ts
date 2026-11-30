@@ -1,7 +1,7 @@
 process.env.ACCESS_COOKIE_SECRET = "brand-test-secret";
 import assert from "node:assert/strict";
 import { newPasswordAccess } from "../lib/access";
-import { accentReadable, effectiveBrand, sanitizeBranding, validLogo } from "../lib/branding";
+import { accentReadable, effectiveBrand, onColor, sanitizeBranding, validLogo } from "../lib/branding";
 import { handleView, type Row } from "../lib/report-routes";
 import type { ReportData } from "../lib/report";
 
@@ -49,6 +49,15 @@ const view = async () => (await handleView(new Request("https://sheetpress.org/r
     b = await view(); assert.ok(b.includes('rel="icon" href="data:image/png'));
     payload = { data: { ...data, brand: { logo: 'https://a.com/x"onerror="1' } } };
     b = await view(); assert.ok(!b.includes('rel="icon"'));
+  });
+  await t("button text is black or white, whichever reads on the accent (lock page and report template)", async () => {
+    assert.equal(onColor("#1146a1"), "#ffffff"); assert.equal(onColor("#ffe19f"), "#111111"); assert.equal(onColor("#2a7f63"), "#ffffff"); assert.equal(onColor("#31b791"), "#111111");
+    payload = { data, access: newPasswordAccess("opensesame123"), branding: { accent: "#1146a1" } };
+    let b = await view(); assert.ok(/background:#1146a1;color:#ffffff/.test(b), "dark blue gets white text");
+    payload = { data, access: newPasswordAccess("opensesame123"), branding: { accent: "#ffe19f" } };
+    b = await view(); assert.ok(/background:#ffe19f;color:#111111/.test(b), "gold gets dark text");
+    payload = { data };
+    b = await view(); assert.ok(b.includes("--on-accent") && b.includes("function onColor"), "template computes text color from the accent");
   });
   console.log(`branding: ${n} checks passed`);
 })();

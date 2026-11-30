@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import type { Access, Brand } from "./report";
 import { UserError, faviconTag } from "./report";
-import { validLogo } from "./branding";
+import { onColor, validLogo } from "./branding";
 
 // ACCESS CONTROL FOR REPORTS. Public or password now; per-email later (another Access mode behind gate()).
 // The password is checked on the server. We store only a salted scrypt hash, never the password. A correct
@@ -106,7 +106,7 @@ export function lockPage(opts: { title: string; slug: string; next: string; erro
 <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:${bg};color:${ink};font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 .box{width:calc(100% - 32px);max-width:380px;background:${card};border:1px solid ${line};border-radius:12px;padding:24px}h1{margin:0 0 4px;font-size:20px}p{margin:0 0 12px;color:${mute}}
 input{width:100%;margin:4px 0 12px;padding:10px;border:1px solid ${line};border-radius:8px;background:${bg};color:${ink};font:inherit}
-button{width:100%;padding:10px;border:0;border-radius:8px;background:${accent};color:#111;font:inherit;font-weight:700;cursor:pointer}.err{color:#d6453a;min-height:1.3em;margin:0 0 8px}
+button{width:100%;padding:10px;border:0;border-radius:8px;background:${accent};color:${onColor(accent)};font:inherit;font-weight:700;cursor:pointer}.err{color:#d6453a;min-height:1.3em;margin:0 0 8px}
 a{color:${accent}}small{display:block;margin-top:14px;color:${mute};text-align:center}</style></head><body><main class="box">${logo}<h1>${esc(opts.title)}</h1><p>This report is private. Enter the password to view it.</p>
 <form method="post" action="/r/${esc(opts.slug)}/unlock"><input type="hidden" name="next" value="${esc(opts.next)}"><label>Password<input type="password" name="password" autocomplete="current-password" required autofocus></label>
 <div class="err" role="alert">${opts.error ? esc(opts.error) : ""}</div><button>Unlock</button></form>${opts.brand?.hideBadge ? "" : `<small>Built with <a href="${esc(opts.siteUrl)}" target="_blank" rel="noopener">SheetPress</a></small>`}</main></body></html>`;

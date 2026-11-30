@@ -99,7 +99,7 @@ A sheet named **Settings** with two columns, **Setting** and **Value**. It is no
 | Title, Subtitle | Replace the title boxes on the upload form |
 | Logo | An https:// image address. It is also the browser tab icon. |
 | Logo link | Where the logo goes when clicked |
-| Accent | A hex color like #b4521f |
+| Accent | A hex color like #b4521f. Button and unlock text turns black or white on its own so it stays readable. |
 | Theme | light or dark |
 | Footer | Up to 140 characters under the page |
 | Currency | A symbol such as $ or EUR |

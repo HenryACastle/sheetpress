@@ -55,6 +55,10 @@ export function contrast(a: string, b: string): number {
   const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
   return (x + 0.05) / (y + 0.05);
 }
+/** Text color for a button filled with this color: black or white, whichever reads better. */
+export function onColor(hex: string): "#111111" | "#ffffff" {
+  return contrast(hex, "#ffffff") >= contrast(hex, "#000000") ? "#ffffff" : "#111111";
+}
 // The page backgrounds the accent has to read against (see lib/report-template.html).
 export const BG = { light: "#f0f2f5", dark: "#16242b" } as const;
 /** Links, active tabs and chart lines use the accent as TEXT/LINES: they need about 3:1 against the page. */
