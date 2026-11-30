@@ -31,7 +31,7 @@ const ALIAS: Record<string, string> = {
   page: "config", settings: "config", defaults: "config",
 };
 export const MAX_BLOCKS = 200;
-const MAX_TEXT = 2000;
+const MAX_TEXT = 6000;
 
 export const PAGE_NAME = /^(page|layout|home|site|builder)(?:[\s:_-]+(.+))?$/i;
 const BLOCK_HEADER = /^(block|blocks|type|element|elements)$/i;
