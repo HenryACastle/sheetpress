@@ -70,6 +70,7 @@ Options are written as `key=value`, separated by semicolons: `width=half; align=
 | stat (also metric) | The label of a single number | value=1,250; note=up 8% |
 | table (also grid, data) | The name of a sheet | limit=rows to show; columns=Name,Price (which columns, in order); search=yes; title=heading above |
 | chart (also graph) | The name of a Chart sheet | title=heading above; table=yes to show the data table under it |
+| bars (also bar chart, compare) | The name of a sheet. The first column is the label, each number column becomes a coloured bar. | columns=City,Sep,Oct,Nov (which columns, label first); sort=name, asc or desc (asc and desc sort by the last number column); limit=rows; title=heading above |
 | list (also bullets, checklist) | Items separated by semicolons or line breaks | style=bullet, number or check |
 | callout (also note, banner) | The message | tone=info, success, warn or bad; title=bold first line |
 | divider (also line) | Nothing | None |

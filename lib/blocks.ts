@@ -14,7 +14,7 @@ import type { Block, Sheet } from "./report";
 // Sheets named in Content are looked up in the browser against what the visitor may see, so a private sheet
 // can never leak through a block.
 
-export const BLOCK_TYPES = ["heading", "text", "image", "button", "kpi", "stat", "table", "chart", "list", "callout", "divider", "spacer", "config"] as const;
+export const BLOCK_TYPES = ["heading", "text", "image", "button", "kpi", "stat", "table", "chart", "bars", "list", "callout", "divider", "spacer", "config"] as const;
 const ALIAS: Record<string, string> = {
   title: "heading", h1: "heading", h2: "heading", h3: "heading", header: "heading",
   paragraph: "text", p: "text", copy: "text",
@@ -24,6 +24,7 @@ const ALIAS: Record<string, string> = {
   metric: "stat", tile: "stat", number: "stat",
   grid: "table", data: "table",
   graph: "chart", "line chart": "chart",
+  bar: "bars", barchart: "bars", "bar chart": "bars", compare: "bars",
   bullets: "list", checklist: "list", items: "list",
   note: "callout", alert: "callout", banner: "callout", quote: "callout",
   line: "divider", hr: "divider", rule: "divider",
@@ -83,6 +84,7 @@ function clean(type: string, o: Record<string, string>): Record<string, string> 
     case "kpi": set("cols", String(num(o.cols ?? o.columns ?? "", 1, 6) ?? "") || undefined); set("limit", String(num(o.limit ?? "", 1, 60) ?? "") || undefined); break;
     case "stat": set("value", (o.value ?? "").slice(0, 40)); set("note", (o.note ?? "").slice(0, 120)); break;
     case "table": set("limit", String(num(o.limit ?? "", 1, 500) ?? "") || undefined); set("columns", (o.columns ?? "").slice(0, 300)); if (o.search) set("search", yes(o.search) ? "yes" : "no"); set("title", (o.title ?? "").slice(0, 100)); break;
+    case "bars": set("columns", (o.columns ?? "").slice(0, 300)); set("title", (o.title ?? "").slice(0, 100)); set("limit", String(num(o.limit ?? "", 1, 200) ?? "") || undefined); set("sort", oneOf(o.sort ?? "", ["name", "asc", "desc"])); break;
     case "chart": set("title", (o.title ?? "").slice(0, 100)); if (o.table) set("table", yes(o.table) ? "yes" : "no"); break;
     case "list": set("style", oneOf(o.style ?? "", ["bullet", "number", "check"])); break;
     case "callout": set("tone", oneOf(o.tone ?? o.type ?? "", ["info", "success", "warn", "bad"])); set("title", (o.title ?? "").slice(0, 100)); break;

@@ -34,6 +34,11 @@ const H = ["Block", "Content", "Options"];
     const b = parseBlocks(["Config", "Type", "Text"], [["align=center", "heading", "Reordered"]]);
     assert.equal(b[0].text, "Reordered"); assert.equal(b[0].opts.align, "center");
   });
+  await t("bars: sheet name + columns/sort/limit are cleaned", () => {
+    const b = parseBlocks(H, [["bar chart", "Sites", "columns=City,Avg position Sep,Avg position Oct; sort=desc; limit=9999; title=Positions"], ["bars", "Sites", "sort=sideways"]]);
+    assert.equal(b[0].type, "bars"); assert.equal(b[0].opts.sort, "desc"); assert.equal(b[0].opts.limit, "200"); assert.equal(b[0].opts.columns, "City,Avg position Sep,Avg position Oct");
+    assert.equal(b[1].opts.sort, undefined);
+  });
   await t("config: hidetab keeps a source sheet out of the tab bar (value cleaned, comma list kept)", () => {
     const b = parseBlocks(H, [["config", "", "hidetab=Services, Daily Data; maxwidth=900"]]);
     assert.equal(b[0].opts.hidetab, "Services, Daily Data"); assert.equal(b[0].opts.maxwidth, "900");
