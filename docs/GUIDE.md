@@ -74,7 +74,7 @@ Options are written as `key=value`, separated by semicolons: `width=half; align=
 | callout (also note, banner) | The message | tone=info, success, warn or bad; title=bold first line |
 | divider (also line) | Nothing | None |
 | spacer (also space) | Nothing | height=4 to 200 (pixels) |
-| config (also page, settings) | Nothing | maxwidth=480 to 1600 (pixels); gap=0 to 48 (pixels between elements); tabs=hide to remove the tab bar so the page feels like a website |
+| config (also page, settings) | Nothing | maxwidth=480 to 1600 (pixels); gap=0 to 48 (pixels between elements); tabs=hide to remove the tab bar so the page feels like a website; hidetab=Sheet one, Sheet two to hide data sheets from the tab bar while pages still use them |
 
 A sheet name in Content can be written with or without its `Chart ` or `KPI ` prefix. `Chart Visits` and `Visits` both work. Names are not case sensitive.
 

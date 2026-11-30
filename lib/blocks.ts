@@ -88,7 +88,7 @@ function clean(type: string, o: Record<string, string>): Record<string, string> 
     case "callout": set("tone", oneOf(o.tone ?? o.type ?? "", ["info", "success", "warn", "bad"])); set("title", (o.title ?? "").slice(0, 100)); break;
     case "divider": break;
     case "spacer": set("height", String(num(o.height ?? "", 4, 200) ?? "") || undefined); break;
-    case "config": set("maxwidth", String(num(o.maxwidth ?? "", 480, 1600) ?? "") || undefined); set("gap", String(num(o.gap ?? "", 0, 48) ?? "") || undefined); set("tabs", oneOf(o.tabs ?? o.navigation ?? "", ["show", "hide", "on", "off"])); break;
+    case "config": set("hidetab", (o.hidetab ?? o.hidetabs ?? "").slice(0, 300)); set("maxwidth", String(num(o.maxwidth ?? "", 480, 1600) ?? "") || undefined); set("gap", String(num(o.gap ?? "", 0, 48) ?? "") || undefined); set("tabs", oneOf(o.tabs ?? o.navigation ?? "", ["show", "hide", "on", "off"])); break;
   }
   return out;
 }

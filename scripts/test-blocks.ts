@@ -34,6 +34,10 @@ const H = ["Block", "Content", "Options"];
     const b = parseBlocks(["Config", "Type", "Text"], [["align=center", "heading", "Reordered"]]);
     assert.equal(b[0].text, "Reordered"); assert.equal(b[0].opts.align, "center");
   });
+  await t("config: hidetab keeps a source sheet out of the tab bar (value cleaned, comma list kept)", () => {
+    const b = parseBlocks(H, [["config", "", "hidetab=Services, Daily Data; maxwidth=900"]]);
+    assert.equal(b[0].opts.hidetab, "Services, Daily Data"); assert.equal(b[0].opts.maxwidth, "900");
+  });
   await t("limits: 200 blocks max", () => {
     assert.equal(parseBlocks(H, Array.from({ length: 300 }, () => ["text", "x", ""])).length, 200);
   });
