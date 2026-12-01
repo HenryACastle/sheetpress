@@ -1,4 +1,4 @@
-import { FREE } from "@/lib/plans";
+import type { Limits } from "@/lib/plans";
 
 const steps = [
   ["Get a workbook", "Use your own .xlsx, or start from a sample below."],
@@ -7,11 +7,11 @@ const steps = [
 ];
 
 // First-run guide. Shown for a brand-new account (arrived via sign-up) or while there are no reports yet.
-export default function WelcomeGuide({ greeting }: { greeting: boolean }) {
+export default function WelcomeGuide({ greeting, limits }: { greeting: boolean; limits: Limits }) {
   return (
     <section className="rounded-xl border border-[var(--brand-green)] bg-[var(--accent-tint)] p-5 sm:p-6" aria-labelledby="welcome-title">
       <h1 id="welcome-title" className="text-xl font-bold">{greeting ? "Welcome to SheetPress" : "Publish your first report"}</h1>
-      <p className="mt-1 text-sm text-[var(--slate)]">Your free plan includes {FREE.maxReports} reports. Here is the quickest way to your first one.</p>
+      <p className="mt-1 text-sm text-[var(--slate)]">Your {limits.label.toLowerCase()} plan includes {limits.maxReports} reports. Here is the quickest way to your first one.</p>
       <ol className="mt-5 grid gap-3 sm:grid-cols-3">
         {steps.map(([t, d], i) => (
           <li key={t} className="rounded-lg bg-[var(--card)] p-4">

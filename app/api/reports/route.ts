@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { reports } from "@/db/schema";
 import { buildFromForm } from "@/lib/form";
-import { FREE } from "@/lib/plans";
+import { currentLimits } from "@/lib/plan-server";
 import { DomainError, normalizeSlug } from "@/lib/domains";
 import { makeSlug, UserError } from "@/lib/report";
 import { countReports } from "@/lib/reports";
@@ -12,13 +12,14 @@ export async function POST(req: Request) {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
-    if ((await countReports(userId)) >= FREE.maxReports) {
-      throw new UserError(`Free accounts can publish ${FREE.maxReports} reports. Delete one or wait for paid plans.`);
+    const limits = await currentLimits();
+    if ((await countReports(userId)) >= limits.maxReports) {
+      throw new UserError(limits.label === "Free" ? `Free accounts can publish ${limits.maxReports} reports. Delete one or upgrade to Pro.` : `Pro accounts can publish ${limits.maxReports} reports. Delete one first.`);
     }
     const form = await req.formData();
     const wanted = String(form.get("slug") ?? "").trim();
     const slug = wanted ? normalizeSlug(wanted) : null; // throws DomainError with a friendly message
-    const built0 = await buildFromForm(form, true);
+    const built0 = await buildFromForm(form, true, limits);
     if (!built0) throw new UserError("Choose an .xlsx file.");
     const built = { ...built0 }; delete built.access; // access lives inside the payload, not in a column
     let row: { slug: string };

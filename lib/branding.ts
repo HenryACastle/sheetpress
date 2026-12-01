@@ -1,5 +1,5 @@
 import type { Brand, ReportData } from "./report";
-import { FREE } from "./plans";
+import { FREE, type Limits } from "./plans";
 import { UserError } from "./report";
 
 // BRANDING: logo, colours, theme, footer text, and hiding the "Built with SheetPress" line.
@@ -22,7 +22,7 @@ export const HEX = /^#[0-9a-f]{6}$/i;
 export type BrandingInput = { logo?: string | null; link?: string | null; accent?: string | null; theme?: string | null; footer?: string | null; currency?: string | null; hideBadge?: boolean | null };
 
 /** Clean what the dashboard sends. A null or empty value clears that setting; a bad value is an error the user can fix. */
-export function sanitizeBranding(input: BrandingInput): Brand {
+export function sanitizeBranding(input: BrandingInput, limits: Limits = FREE): Brand {
   const out: Brand = {};
   const has = (k: keyof BrandingInput) => input[k] !== undefined && input[k] !== null && String(input[k]).trim() !== "";
   if (has("logo")) { const l = validLogo(input.logo); if (!l) throw new UserError("The logo must be an https:// image address, or a PNG, JPEG, WebP or SVG image under about 100 KB."); out.logo = l; }
@@ -31,14 +31,16 @@ export function sanitizeBranding(input: BrandingInput): Brand {
   if (has("theme")) { const t = String(input.theme).toLowerCase(); if (t !== "light" && t !== "dark") throw new UserError("Theme must be light or dark."); out.theme = t; }
   if (has("footer")) out.footer = String(input.footer).trim().slice(0, 140);
   if (has("currency")) { const c = String(input.currency).trim().slice(0, 3); if (/[<>&"'\s]/.test(c)) throw new UserError("Currency symbol can be up to 3 characters."); out.currency = c; }
-  if (input.hideBadge === true && FREE.hideBadge) out.hideBadge = true;
+  if (input.hideBadge === true) {
+    if (!limits.hideBadge) throw new UserError("Hiding the SheetPress line is part of the Pro plan.");
+    out.hideBadge = true;
+  }
   return out;
 }
 
 /** What visitors get: the workbook's Settings as defaults, the dashboard's choices on top. */
 export function effectiveBrand(fromWorkbook: Brand | undefined, fromDashboard: Brand | undefined): Brand | undefined {
   const m: Brand = { ...(fromWorkbook ?? {}), ...(fromDashboard ?? {}) };
-  if (m.hideBadge && !FREE.hideBadge) delete m.hideBadge;
   return Object.keys(m).length ? m : undefined;
 }
 export const withBrand = (d: ReportData, dashboard: Brand | undefined): ReportData => {

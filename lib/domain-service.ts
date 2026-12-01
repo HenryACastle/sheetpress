@@ -2,6 +2,7 @@ import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { reports } from "@/db/schema";
 import { applyHttps, canAddDomain, deriveStatus, DomainError, nextVerified, normalizeDomain, normalizeSlug, type DomainStatus } from "./domains";
+import { FREE, type Limits } from "./plans";
 import { vercelApi, vercelEnv, type VercelApi } from "./vercel-domains";
 
 const CLAIM_TTL_MS = 24 * 60 * 60 * 1000;
@@ -41,14 +42,14 @@ async function persist(id: string, domain: string, verified: boolean) {
   await db().update(reports).set({ domainVerified: verified, updatedAt: new Date() }).where(and(eq(reports.id, id), eq(reports.customDomain, domain)));
 }
 
-export async function connectDomain(userId: string, reportId: string, input: string, v: VercelApi = api(), probe: HttpsProbe = probeHttps): Promise<DomainStatus> {
+export async function connectDomain(userId: string, reportId: string, input: string, v: VercelApi = api(), probe: HttpsProbe = probeHttps, limits: Limits = FREE): Promise<DomainStatus> {
   const domain = normalizeDomain(input);
   const rep = await owned(userId, reportId);
   if (rep.customDomain === domain) return (await checkDomain(userId, reportId, v, probe)) as DomainStatus;
   if (rep.customDomain) throw new DomainError("This report already has a domain. Remove it first to connect a different one.");
 
   const [{ n }] = await db().select({ n: sql<number>`count(*)::int` }).from(reports).where(and(eq(reports.userId, userId), isNotNull(reports.customDomain)));
-  if (!canAddDomain(n)) throw new DomainError("The free plan includes 1 custom domain. Remove the existing one to connect another.");
+  if (!canAddDomain(n, limits)) throw new DomainError(limits.label === "Free" ? `The free plan includes ${limits.maxCustomDomains} custom domain. Remove the existing one to connect another, or upgrade to Pro.` : `The Pro plan includes ${limits.maxCustomDomains} custom domains. Remove one to connect another.`);
 
   // Someone else may already hold a claim on this name.
   const [other] = await db().select({ id: reports.id, userId: reports.userId, verified: reports.domainVerified, claimedAt: reports.domainClaimedAt })

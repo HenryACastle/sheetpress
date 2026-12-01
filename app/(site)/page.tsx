@@ -6,9 +6,9 @@ import ReportPreview from "@/components/landing/ReportPreview";
 import JsonLd from "@/components/blog/JsonLd";
 import PostCard from "@/components/blog/PostCard";
 import { getAllPosts } from "@/lib/blog";
-import { FREE } from "@/lib/plans";
+import { FREE, mb, PRO, PRO_PRICE } from "@/lib/plans";
 import CookieSettingsButton from "@/components/analytics/CookieSettingsButton";
-import { CUSTOM_DOMAINS_LIVE, GOOGLE_TAG_ID, SITE_HOST, SITE_URL } from "@/lib/site";
+import { BILLING_LIVE, CUSTOM_DOMAINS_LIVE, GOOGLE_TAG_ID, SITE_HOST, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -46,7 +46,7 @@ const features: [string, string, boolean?][] = [
 const faqs: [string, string][] = [
   ["What can I upload?", `An .xlsx file up to 2 MB. The free plan allows up to ${FREE.maxSheets} sheets per workbook and ${FREE.maxRowsPerSheet.toLocaleString()} rows per sheet. Each sheet becomes a tab.`],
   ["Who can see my report?", "Anyone with the link can view a public report, so only publish what you are happy to share. If you add a password, nothing is shown until it is entered, and we store only a hash of it, never the password. Your data is stored on our servers, so SheetPress can read it. Reports are marked noindex, so search engines are asked to skip them."],
-  ["Is it free?", `Yes. The free plan includes ${FREE.maxReports} reports and needs no credit card. Paid plans for custom domains and more capacity are coming.`],
+  ["Is it free?", `Yes. The free plan includes ${FREE.maxReports} reports and needs no credit card. ${BILLING_LIVE ? `Pro is $${PRO_PRICE.month} a month or $${PRO_PRICE.year} a year for more reports, bigger files, more custom domains and no footer.` : "Paid plans for custom domains and more capacity are coming."}`],
   ["How do I update a report?", "Open your dashboard, choose Update and upload the new workbook. The link stays the same."],
   ["Does it work with Google Sheets?", "Not yet. Download your sheet as .xlsx and upload it. Live Google Sheets sync is planned."],
   ["What gets imported from my workbook?", "Cell values only: text, numbers and dates. Formulas show their last calculated value. Formatting, charts and images are not carried over."],
@@ -155,13 +155,25 @@ export default function Home() {
               </ul>
               <Link href={cta} className="mt-6 block rounded-lg bg-[var(--accent)] px-4 py-2.5 text-center font-semibold text-white hover:bg-[var(--accent-hover)]">Start free</Link>
             </div>
-            <div className="rounded-xl border border-dashed border-[var(--line)] p-6">
-              <h3 className="font-semibold">Pro {soon}</h3>
-              <p className="mt-2 text-xl font-semibold text-[var(--mute)]">Pricing to be announced</p>
-              <ul className="mt-4 space-y-2 text-sm text-[var(--mute)]">
-                <li>Your own domain</li><li>Live Google Sheets sync</li><li>Team logins to view reports</li><li>More reports and bigger files</li><li>No footer</li>
-              </ul>
-            </div>
+            {BILLING_LIVE ? (
+              <div className="rounded-xl border border-[var(--brand-green)] bg-[var(--card)] p-6">
+                <h3 className="font-semibold">Pro</h3>
+                <p className="mt-1 text-3xl font-bold">${PRO_PRICE.month}<span className="text-base font-medium text-[var(--mute)]"> /month</span></p>
+                <p className="text-xs text-[var(--mute)]">or ${PRO_PRICE.year} a year</p>
+                <ul className="mt-4 space-y-2 text-sm text-[var(--mute)]">
+                  <li>{PRO.maxReports} reports</li><li>Up to {PRO.maxRowsPerSheet.toLocaleString()} rows per sheet</li><li>Files up to {mb(PRO.maxFileBytes)}</li><li>{PRO.maxCustomDomains} custom domains</li><li>No &ldquo;Built with SheetPress&rdquo; line</li><li>Everything in Free</li>
+                </ul>
+                <Link href="/app/upgrade" className="mt-6 block rounded-lg bg-[var(--accent)] px-4 py-2.5 text-center font-semibold text-white hover:bg-[var(--accent-hover)]">Get Pro</Link>
+              </div>
+            ) : (
+              <div className="rounded-xl border border-dashed border-[var(--line)] p-6">
+                <h3 className="font-semibold">Pro {soon}</h3>
+                <p className="mt-2 text-xl font-semibold text-[var(--mute)]">Pricing to be announced</p>
+                <ul className="mt-4 space-y-2 text-sm text-[var(--mute)]">
+                  <li>Your own domain</li><li>Live Google Sheets sync</li><li>Team logins to view reports</li><li>More reports and bigger files</li><li>No footer</li>
+                </ul>
+              </div>
+            )}
           </div>
         </section>
 

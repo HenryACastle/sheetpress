@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MAX_LOGO_DATA, PRESETS, accentReadable, HEX } from "@/lib/branding";
-import { FREE } from "@/lib/plans";
+import Link from "next/link";
 
 type B = { logo?: string; link?: string; accent?: string; theme?: string; footer?: string; currency?: string; hideBadge?: boolean };
 const field = "w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2 text-sm";
@@ -10,7 +10,7 @@ const btn = "rounded-lg border border-[var(--line)] bg-white px-3 py-1.5 text-sm
 const primary = "rounded-lg bg-[var(--accent)] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] disabled:opacity-50";
 
 // Logo, colours, footer and the SheetPress line for one report. Saved choices win over the workbook's Settings sheet.
-export default function BrandingSettings({ id, saved, workbook, title }: { id: string; saved: Record<string, unknown> | null; workbook: Record<string, unknown> | null; title: string }) {
+export default function BrandingSettings({ id, saved, workbook, title, canHideBadge = false, upgrade = false }: { id: string; saved: Record<string, unknown> | null; workbook: Record<string, unknown> | null; title: string; canHideBadge?: boolean; upgrade?: boolean }) {
   const router = useRouter();
   const start = { ...(workbook ?? {}), ...(saved ?? {}) } as B;
   const [b, setB] = useState<B>(start);
@@ -34,7 +34,7 @@ export default function BrandingSettings({ id, saved, workbook, title }: { id: s
   async function send(body: unknown, msg: string) {
     setBusy(true); setErr(""); setOk("");
     try {
-      const res = await fetch(`/api/reports/${id}/branding`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch(`/api/reports/${id}/branding`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(canHideBadge || !body || typeof body !== "object" ? body : { ...(body as object), hideBadge: undefined }) });
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setErr(j.error ?? "Could not save."); return; }
       setOk(msg); router.refresh();
@@ -78,7 +78,8 @@ export default function BrandingSettings({ id, saved, workbook, title }: { id: s
       <label className="block text-xs font-medium">Footer text (up to 140 characters)
         <input value={b.footer ?? ""} onChange={(e) => set({ footer: e.target.value })} maxLength={140} className={`${field} mt-1`} />
       </label>
-      {FREE.hideBadge && (
+      {!canHideBadge && upgrade && <p className="text-xs text-[var(--mute)]">Hiding the &ldquo;Built with SheetPress&rdquo; line is part of <Link href="/app/upgrade" className="underline">Pro</Link>.</p>}
+      {canHideBadge && (
         <label className="flex items-start gap-2"><input type="checkbox" checked={!!b.hideBadge} onChange={(e) => set({ hideBadge: e.target.checked })} className="mt-1" />
           <span><b>Hide the &ldquo;Built with SheetPress&rdquo; line</b><span className="block text-xs text-[var(--mute)]">Also removed from the password page.</span></span></label>
       )}

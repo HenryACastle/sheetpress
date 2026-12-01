@@ -1,5 +1,5 @@
 import { SITE_HOST } from "./site";
-import { FREE } from "./plans";
+import { FREE, type Limits } from "./plans";
 
 export class DomainError extends Error {}
 
@@ -94,4 +94,4 @@ export function nextVerified(state: DomainState, current: boolean): boolean {
   return false;
 }
 
-export const canAddDomain = (currentCount: number) => currentCount < FREE.maxCustomDomains;
+export const canAddDomain = (currentCount: number, limits: Limits = FREE) => currentCount < limits.maxCustomDomains;

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { reports } from "@/db/schema";
 import { sanitizeBranding, type BrandingInput } from "@/lib/branding";
+import { currentLimits } from "@/lib/plan-server";
 import { UserError, type Payload } from "@/lib/report";
 import { getOwned, ownedWhere } from "@/lib/reports";
 
@@ -22,7 +23,7 @@ export async function PUT(req: Request, { params }: Ctx) {
     const payload = row.payload as Payload;
     if (!("data" in payload)) throw new UserError("This report uses the old encrypted password. Upload it again to change branding.");
     const body = (await req.json().catch(() => ({}))) as BrandingInput & { reset?: boolean };
-    const brand = body.reset ? {} : sanitizeBranding(body);
+    const brand = body.reset ? {} : sanitizeBranding(body, await currentLimits());
     const { branding: _old, ...rest } = payload;
     void _old;
     const next: Payload = Object.keys(brand).length ? { ...rest, branding: brand } : rest;

@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { reports } from "@/db/schema";
 import { buildFromForm } from "@/lib/form";
+import { currentLimits } from "@/lib/plan-server";
 import { validateSheets } from "@/lib/lists";
 import { UserError, type Access, type Payload } from "@/lib/report";
 import { getOwned, ownedWhere } from "@/lib/reports";
@@ -17,7 +18,7 @@ export async function PUT(req: Request, { params }: Ctx) {
   const { id } = await params;
   if (!UUID.test(id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
   try {
-    const built0 = await buildFromForm(await req.formData(), true);
+    const built0 = await buildFromForm(await req.formData(), true, await currentLimits());
     if (!built0) throw new UserError("Choose an .xlsx file.");
     const { access: formAccess, ...built } = built0; // access lives inside the payload, not in a column
     const before = await getOwned(id, userId);
@@ -59,7 +60,7 @@ export async function PATCH(req: Request, { params }: Ctx) {
     const payload = row?.payload as Payload | undefined;
     if (!row || !payload || !("data" in payload) || !payload.data.editable) return NextResponse.json({ error: "Not found" }, { status: 404 });
     const body = await req.json();
-    const sheets = validateSheets(body?.sheets);
+    const sheets = validateSheets(body?.sheets, await currentLimits());
     const data = { ...payload.data, sheets, generated: new Date().toISOString().slice(0, 10) };
     await db().update(reports).set({
       payload: { data, ...(payload.access ? { access: payload.access } : {}), ...(payload.branding ? { branding: payload.branding } : {}) }, sheetCount: sheets.length, rowCount: sheets.reduce((n, s) => n + s.rows.length, 0), updatedAt: new Date(),

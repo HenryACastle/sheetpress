@@ -2,6 +2,7 @@ process.env.ACCESS_COOKIE_SECRET = "brand-test-secret";
 import assert from "node:assert/strict";
 import { newPasswordAccess } from "../lib/access";
 import { accentReadable, effectiveBrand, onColor, sanitizeBranding, validLogo } from "../lib/branding";
+import { PRO } from "../lib/plans";
 import { handleView, type Row } from "../lib/report-routes";
 import type { ReportData } from "../lib/report";
 
@@ -20,7 +21,7 @@ const view = async () => (await handleView(new Request("https://sheetpress.org/r
     assert.equal(validLogo("data:image/png;base64," + "A".repeat(160_000)), undefined);
   });
   await t("sanitize: good values kept, empty clears, bad throws", () => {
-    assert.deepEqual(sanitizeBranding({ accent: "2A7F63", theme: "DARK", footer: "  hi  ", hideBadge: true }), { accent: "#2a7f63", theme: "dark", footer: "hi", hideBadge: true });
+    assert.deepEqual(sanitizeBranding({ accent: "2A7F63", theme: "DARK", footer: "  hi  ", hideBadge: true }, PRO), { accent: "#2a7f63", theme: "dark", footer: "hi", hideBadge: true });
     assert.deepEqual(sanitizeBranding({ accent: "", logo: null, footer: "  " }), {});
     bad(() => sanitizeBranding({ accent: "red" })); bad(() => sanitizeBranding({ theme: "blue" })); bad(() => sanitizeBranding({ logo: "http://x" })); bad(() => sanitizeBranding({ link: "javascript:1" })); bad(() => sanitizeBranding({ currency: "<b>" }));
     assert.equal(sanitizeBranding({ footer: "x".repeat(500) }).footer?.length, 140);

@@ -1,5 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { currentLimits } from "@/lib/plan-server";
 import { checkDomain, connectDomain, disconnectDomain } from "@/lib/domain-service";
 import { DomainError } from "@/lib/domains";
 import { vercelConfigured } from "@/lib/vercel-domains";
@@ -26,7 +27,7 @@ export async function POST(req: Request, ctx: Ctx) {
   const g = await guard(ctx); if ("res" in g) return g.res;
   try {
     const body = (await req.json().catch(() => ({}))) as { domain?: string };
-    return NextResponse.json({ status: await connectDomain(g.userId, g.id, String(body.domain ?? "")) });
+    return NextResponse.json({ status: await connectDomain(g.userId, g.id, String(body.domain ?? ""), undefined, undefined, await currentLimits()) });
   } catch (e) { return fail(e); }
 }
 

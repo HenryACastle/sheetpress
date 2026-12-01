@@ -1,7 +1,7 @@
-import { FREE } from "@/lib/plans";
+import { mb, type Limits } from "@/lib/plans";
 
 // Short formatting guide, collapsed by default.
-export default function WorkbookTips() {
+export default function WorkbookTips({ limits }: { limits: Limits }) {
   return (
     <details className="mt-4 rounded-lg border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm">
       <summary className="cursor-pointer font-medium">How to set up your workbook</summary>
@@ -16,7 +16,7 @@ export default function WorkbookTips() {
         <li><b>Show codes (what the public sees):</b> add a <b>Show</b> column with yes or no per row; put <b>[private]</b> after a column header (<b>Price [private]</b>) or <b>(private)</b> after a sheet name (<b>Budget (private)</b>) to hide it. Hidden data is removed before the page is sent. The editable <b>shopping list</b> template has all of this built in.</li>
         <li>A column named <b>Status</b> with values like Done, In progress or Blocked becomes colored chips with a filter bar. A column with <b>Progress</b> or <b>%</b> in its name becomes a progress bar (not rate, CTR or share columns).</li>
         <li>Full web addresses (https://...) become clickable links. Formulas work: SheetPress shows the last result Excel saved, so open and save the file in Excel once after editing.</li>
-        <li>Limits: .xlsx up to 2 MB, {FREE.maxSheets} sheets, {FREE.maxRowsPerSheet.toLocaleString()} rows per sheet.</li>
+        <li>Limits ({limits.label} plan): .xlsx up to {mb(limits.maxFileBytes)}, {limits.maxSheets} sheets, {limits.maxRowsPerSheet.toLocaleString()} rows per sheet.</li>
       </ul>
     </details>
   );

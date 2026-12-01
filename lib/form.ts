@@ -1,4 +1,4 @@
-import { FREE } from "./plans";
+import { FREE, mb, type Limits } from "./plans";
 import { parseWorkbook } from "./parse";
 import { newPasswordAccess } from "./access";
 import { UserError, type Access, type Payload, type ReportData } from "./report";
@@ -6,7 +6,7 @@ import { UserError, type Access, type Payload, type ReportData } from "./report"
 export type Built = { title: string; subtitle: string; payload: Payload; protectedByPassword: boolean; sheetCount: number; rowCount: number; access?: Access };
 
 // Turns the upload form into a stored payload. `file` is optional only when `requireFile` is false.
-export async function buildFromForm(form: FormData, requireFile: boolean): Promise<Built | null> {
+export async function buildFromForm(form: FormData, requireFile: boolean, limits: Limits = FREE): Promise<Built | null> {
   const file = form.get("file");
   let title = String(form.get("title") ?? "").trim().slice(0, 80);
   let subtitle = String(form.get("subtitle") ?? "").trim().slice(0, 160);
@@ -16,9 +16,9 @@ export async function buildFromForm(form: FormData, requireFile: boolean): Promi
     if (requireFile) throw new UserError("Choose an .xlsx file.");
     return null;
   }
-  if (file.size > FREE.maxFileBytes) throw new UserError("File is too large. Free reports are limited to 2 MB.");
+  if (file.size > limits.maxFileBytes) throw new UserError(`File is too large. ${limits.label} reports are limited to ${mb(limits.maxFileBytes)}.`);
   if (!/\.xlsx$/i.test(file.name)) throw new UserError("Only .xlsx files are supported right now.");
-  const parsed = await parseWorkbook(Buffer.from(await file.arrayBuffer()));
+  const parsed = await parseWorkbook(Buffer.from(await file.arrayBuffer()), limits);
   const sheets = parsed.sheets;
   // The workbook is the master: a Title / Subtitle in its Settings sheet wins over the form fields.
   title = parsed.title || title;

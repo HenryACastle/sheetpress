@@ -11,7 +11,7 @@ export type CardReport = { id: string; slug: string; title: string; subtitle: st
 
 type TabId = "update" | "access" | "branding" | "link";
 
-export default function ReportCard({ r, domainsEnabled = false }: { r: CardReport; domainsEnabled?: boolean }) {
+export default function ReportCard({ r, domainsEnabled = false, canHideBadge = false, upgrade = false }: { r: CardReport; domainsEnabled?: boolean; canHideBadge?: boolean; upgrade?: boolean }) {
   const router = useRouter();
   const [tab, setTab] = useState<TabId | null>(null); // one settings tab open at a time
   const [copied, setCopied] = useState(false);
@@ -58,7 +58,7 @@ export default function ReportCard({ r, domainsEnabled = false }: { r: CardRepor
           <div role="tabpanel" id={`panel-${r.id}-${tab}`} aria-labelledby={`tab-${r.id}-${tab}`} className="rounded-b-lg rounded-tr-lg border border-[var(--line)] bg-white p-4">
             {tab === "update" && <ReportForm id={r.id} initialTitle={r.title} initialSubtitle={r.subtitle} legacy={r.accessMode === "legacy"} onDone={() => setTab(null)} />}
             {tab === "access" && <AccessSettings id={r.id} mode={r.accessMode === "password" ? "password" : r.accessMode === "legacy" ? "legacy" : "public"} shareUrl={liveDomain ? `https://${liveDomain}` : typeof window !== "undefined" ? window.location.origin + path : path} />}
-            {tab === "branding" && <BrandingSettings id={r.id} saved={r.branding ?? null} workbook={r.workbookBrand ?? null} title={r.title} />}
+            {tab === "branding" && <BrandingSettings id={r.id} saved={r.branding ?? null} workbook={r.workbookBrand ?? null} title={r.title} canHideBadge={canHideBadge} upgrade={upgrade} />}
             {tab === "link" && <LinkSettings id={r.id} slug={r.slug} customDomain={r.customDomain ?? null} domainVerified={!!r.domainVerified} enabled={domainsEnabled} host={typeof window !== "undefined" ? window.location.host : ""} />}
           </div>
         )}

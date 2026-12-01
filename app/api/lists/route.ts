@@ -2,7 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { reports } from "@/db/schema";
-import { FREE } from "@/lib/plans";
+import { currentLimits } from "@/lib/plan-server";
 import { makeSlug, UserError } from "@/lib/report";
 import { countReports } from "@/lib/reports";
 import { shoppingList } from "@/lib/templates";
@@ -12,7 +12,8 @@ export async function POST(req: Request) {
   const { userId } = await auth();
   if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
-    if ((await countReports(userId)) >= FREE.maxReports) throw new UserError(`Free accounts can publish ${FREE.maxReports} reports. Delete one first.`);
+    const limits = await currentLimits();
+    if ((await countReports(userId)) >= limits.maxReports) throw new UserError(`${limits.label} accounts can publish ${limits.maxReports} reports. Delete one first${limits.label === "Free" ? " or upgrade to Pro" : ""}.`);
     const body = await req.json().catch(() => ({}));
     const title = String(body?.title ?? "").trim().slice(0, 80) || "Shopping list";
     const data = shoppingList(title);

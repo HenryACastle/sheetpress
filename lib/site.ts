@@ -28,5 +28,9 @@ export const GOOGLE_TAG_IS_GTM = GOOGLE_TAG_ID.startsWith("GTM-");
 //   "none":               ON by default for everyone, no banner anywhere (opt-out only). Higher legal risk for EU/UK/CH visitors.
 //   "optin":              OFF until each visitor accepts, everywhere.
 // A browser Global Privacy Control / Do Not Track signal always keeps it off in every mode.
+// Show Pro on the landing page and in the dashboard. Off until the Clerk plan exists and a test checkout has passed;
+// /app/upgrade itself is always reachable (signed in) so the flow can be tested before anyone is pointed at it.
+export const BILLING_LIVE = process.env.NEXT_PUBLIC_BILLING_LIVE === "1";
+
 const rawMode = (process.env.NEXT_PUBLIC_CONSENT_MODE ?? "regional").trim().toLowerCase();
 export const CONSENT_MODE: "regional" | "none" | "optin" = rawMode === "none" || rawMode === "optin" ? rawMode : "regional";

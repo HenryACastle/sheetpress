@@ -1,5 +1,5 @@
 import readXlsxFile, { readSheetNames } from "read-excel-file/node";
-import { FREE } from "./plans";
+import { FREE, type Limits } from "./plans";
 import { isPageSheet, pageTabName } from "./blocks";
 import { UserError, type Brand, type Sheet } from "./report";
 
@@ -62,14 +62,14 @@ export function parseSettings(rows: (string | number)[][]): { brand?: Brand; tit
 
 export type Parsed = { sheets: Sheet[]; brand?: Brand; title?: string; subtitle?: string };
 
-export async function parseWorkbook(buf: Buffer): Promise<Parsed> {
+export async function parseWorkbook(buf: Buffer, limits: Limits = FREE): Promise<Parsed> {
   let names: string[];
   try {
     names = await readSheetNames(buf);
   } catch {
     throw new UserError("That file could not be read as an .xlsx workbook.");
   }
-  if (names.length > FREE.maxSheets + 1) throw new UserError(`Free reports can have up to ${FREE.maxSheets} sheets.`);
+  if (names.length > limits.maxSheets + 1) throw new UserError(`${limits.label} reports can have up to ${limits.maxSheets} sheets.`);
   const sheets: Sheet[] = [];
   let settings: ReturnType<typeof parseSettings> = {};
   for (const name of names) {
@@ -81,12 +81,12 @@ export async function parseWorkbook(buf: Buffer): Promise<Parsed> {
     const width = Math.max(...rows.map((r) => r.length));
     const norm = rows.map((r) => Object.assign(new Array(width).fill(""), r) as (string | number)[]);
     const keep = [...Array(width).keys()].filter((c) => norm.some((r) => r[c] !== ""));
-    if (keep.length > FREE.maxColumns) throw new UserError(`Sheet "${name}" has more than ${FREE.maxColumns} columns.`);
+    if (keep.length > limits.maxColumns) throw new UserError(`Sheet "${name}" has more than ${limits.maxColumns} columns.`);
     const trimmed = norm.map((r) => keep.map((c) => r[c]));
     const [headers, ...body] = trimmed;
     const data = body.filter((r) => r.some((c) => c !== ""));
-    if (data.length > FREE.maxRowsPerSheet) {
-      throw new UserError(`Sheet "${name}" has ${data.length} rows. Free reports are limited to ${FREE.maxRowsPerSheet} per sheet.`);
+    if (data.length > limits.maxRowsPerSheet) {
+      throw new UserError(`Sheet "${name}" has ${data.length} rows. ${limits.label} reports are limited to ${limits.maxRowsPerSheet} per sheet.`);
     }
     const hdrs = headers.map((h, i) => String(h || `Column ${i + 1}`));
     // A layout sheet (Page / Layout / Home / Site / Builder with a Block column) is a web page, not a table.
@@ -98,6 +98,11 @@ export async function parseWorkbook(buf: Buffer): Promise<Parsed> {
     sheets.push({ name: displayName(name), kind: sheetKind(name), headers: hdrs, rows: data });
   }
   if (!sheets.length) throw new UserError("The workbook has no data.");
-  if (sheets.length > FREE.maxSheets) throw new UserError(`Free reports can have up to ${FREE.maxSheets} sheets.`);
+  if (sheets.length > limits.maxSheets) throw new UserError(`${limits.label} reports can have up to ${limits.maxSheets} sheets.`);
+  // "Hide SheetPress" in the Settings sheet only counts on a plan that allows it.
+  if (!limits.hideBadge && settings.brand?.hideBadge) {
+    const { hideBadge: _h, ...rest } = settings.brand; void _h;
+    settings = { ...settings, brand: Object.keys(rest).length ? rest : undefined };
+  }
   return { sheets, ...settings };
 }

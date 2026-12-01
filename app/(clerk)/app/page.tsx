@@ -7,7 +7,9 @@ import ReportCard from "@/components/ReportCard";
 import ReportForm from "@/components/ReportForm";
 import WelcomeGuide from "@/components/WelcomeGuide";
 import WorkbookTips from "@/components/WorkbookTips";
-import { FREE } from "@/lib/plans";
+import Link from "next/link";
+import { currentLimits } from "@/lib/plan-server";
+import { BILLING_LIVE } from "@/lib/site";
 import { listReports } from "@/lib/reports";
 import { vercelConfigured } from "@/lib/vercel-domains";
 
@@ -20,21 +22,23 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const { welcome } = await searchParams;
   const list = await listReports(userId);
   const firstRun = list.length === 0 || welcome === "1";
-  const full = list.length >= FREE.maxReports;
+  const limits = await currentLimits();
+  const full = list.length >= limits.maxReports;
+  const free = limits.label === "Free";
   return (
     <>
       <header className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
         <Logo /><AccountMenu />
       </header>
       <main className="mx-auto max-w-4xl space-y-8 px-4 pb-20">
-        {firstRun && <WelcomeGuide greeting={welcome === "1"} />}
+        {firstRun && <WelcomeGuide greeting={welcome === "1"} limits={limits} />}
         <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
           {firstRun ? <h2 className="text-xl font-bold">Publish a report</h2> : <h1 className="text-xl font-bold">Publish a report</h1>}
           <p className="mb-4 mt-1 text-sm text-[var(--mute)]">
-            Each sheet becomes a tab. Name a sheet <b>Summary</b> for KPI tiles, start it with <b>Chart </b> for a line graph, or add a <b>Settings</b> sheet for your logo and colours. {list.length} of {FREE.maxReports} free reports used.
+            Each sheet becomes a tab. Name a sheet <b>Summary</b> for KPI tiles, start it with <b>Chart </b> for a line graph, or add a <b>Settings</b> sheet for your logo and colours. {list.length} of {limits.maxReports} {limits.label.toLowerCase()} reports used.{BILLING_LIVE && free && <> <Link href="/app/upgrade" className="underline">Upgrade to Pro</Link> for more.</>}
           </p>
-          {full ? <p className="text-sm">You have reached the free limit. Delete a report to publish another.</p> : <ReportForm />}
-          <WorkbookTips />
+          {full ? <p className="text-sm">You have reached the {limits.label.toLowerCase()} limit. Delete a report to publish another{BILLING_LIVE && free ? <>, or <Link href="/app/upgrade" className="underline">upgrade to Pro</Link></> : ""}.</p> : <ReportForm />}
+          <WorkbookTips limits={limits} />
         </section>
         {!full && (
           <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
@@ -51,7 +55,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <p className="rounded-xl border border-dashed border-[var(--line)] p-6 text-center text-sm text-[var(--mute)]">Your published reports will appear here, each with its own link.</p>
           ) : (
             <ul className="space-y-3">
-              {list.map((r) => <ReportCard key={r.id} r={{ ...r, updatedAt: r.updatedAt.toISOString() }} domainsEnabled={vercelConfigured()} />)}
+              {list.map((r) => <ReportCard key={r.id} r={{ ...r, updatedAt: r.updatedAt.toISOString() }} domainsEnabled={vercelConfigured()} canHideBadge={limits.hideBadge} upgrade={BILLING_LIVE} />)}
             </ul>
           )}
         </section>
