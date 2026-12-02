@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import ProLock from "./ProLock";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type DnsRecord = { type: "A" | "CNAME" | "TXT"; name: string; value: string; purpose: string };
@@ -18,8 +19,9 @@ function Copy({ text, label }: { text: string; label: string }) {
   );
 }
 
-export default function LinkSettings({ id, slug, customDomain, domainVerified, enabled, host }: {
+export default function LinkSettings({ id, slug, customDomain, domainVerified, enabled, host, domainsFull = false, maxDomains = 1, proDomains = 5 }: {
   id: string; slug: string; customDomain: string | null; domainVerified: boolean; enabled: boolean; host: string;
+  domainsFull?: boolean; maxDomains?: number; proDomains?: number; // domainsFull: Free plan, billing live, and the free domain is already used on another report
 }) {
   const router = useRouter();
   // ---- link name ----
@@ -99,6 +101,14 @@ export default function LinkSettings({ id, slug, customDomain, domainVerified, e
         <h4 id={`cd-${id}`} className="font-semibold">{isLive ? "Main domain" : "Your own domain"}</h4>
         {!enabled ? (
           <p className="mt-1 text-[var(--mute)]">Custom domains are coming soon.</p>
+        ) : !attached && domainsFull ? (
+          <ProLock className="mt-2" title="More custom domains" note={`Free includes ${maxDomains} custom domain and it is already on another report. Pro includes ${proDomains}.`}>
+            <p className="text-[var(--mute)]">Show this report at your own address, for example <b>reports.yourcompany.com</b>.</p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <input aria-label="Domain" disabled placeholder="reports.yourcompany.com" className={`${field} max-w-[20rem]`} />
+              <button disabled className={primary}>Connect domain</button>
+            </div>
+          </ProLock>
         ) : !attached ? (
           <form onSubmit={connect} className="mt-1">
             <p className="text-[var(--mute)]">Show this report at your own address, for example <b>reports.yourcompany.com</b>. A subdomain like that is the easiest to set up.</p>

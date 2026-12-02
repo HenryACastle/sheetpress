@@ -11,7 +11,7 @@
     "db:push": "drizzle-kit push",
     "seed:demo": "tsx scripts/seed-demo.ts",
     "examples": "tsx scripts/make-example-xlsx.ts",
-    "test": "tsx scripts/test-plans.ts && tsx scripts/test-plans-parse.ts && tsx scripts/test-visibility.ts && tsx scripts/test-access.ts && tsx scripts/test-access-routes.ts && tsx scripts/test-branding.ts && tsx scripts/test-blocks.ts",
+    "test": "tsx scripts/test-prolock.tsx && tsx scripts/test-plans.ts && tsx scripts/test-plans-parse.ts && tsx scripts/test-visibility.ts && tsx scripts/test-access.ts && tsx scripts/test-access-routes.ts && tsx scripts/test-branding.ts && tsx scripts/test-blocks.ts",
     "test:domains": "tsx scripts/test-domains.ts",
     "test:blog": "tsx scripts/test-blog.ts"
   },

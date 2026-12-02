@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { MAX_LOGO_DATA, PRESETS, accentReadable, HEX } from "@/lib/branding";
-import Link from "next/link";
+import ProLock from "./ProLock";
 
 type B = { logo?: string; link?: string; accent?: string; theme?: string; footer?: string; currency?: string; hideBadge?: boolean };
 const field = "w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2 text-sm";
@@ -78,7 +78,11 @@ export default function BrandingSettings({ id, saved, workbook, title, canHideBa
       <label className="block text-xs font-medium">Footer text (up to 140 characters)
         <input value={b.footer ?? ""} onChange={(e) => set({ footer: e.target.value })} maxLength={140} className={`${field} mt-1`} />
       </label>
-      {!canHideBadge && upgrade && <p className="text-xs text-[var(--mute)]">Hiding the &ldquo;Built with SheetPress&rdquo; line is part of <Link href="/app/upgrade" className="underline">Pro</Link>.</p>}
+      {!canHideBadge && upgrade && (
+        <ProLock title="Hide the &ldquo;Built with SheetPress&rdquo; line" note="Free reports show a small SheetPress line at the bottom, also on the password page.">
+          <label className="flex items-start gap-2"><input type="checkbox" disabled className="mt-1" /><span>Hide the &ldquo;Built with SheetPress&rdquo; line</span></label>
+        </ProLock>
+      )}
       {canHideBadge && (
         <label className="flex items-start gap-2"><input type="checkbox" checked={!!b.hideBadge} onChange={(e) => set({ hideBadge: e.target.checked })} className="mt-1" />
           <span><b>Hide the &ldquo;Built with SheetPress&rdquo; line</b><span className="block text-xs text-[var(--mute)]">Also removed from the password page.</span></span></label>

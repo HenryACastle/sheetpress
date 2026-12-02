@@ -1,11 +1,13 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ProHint } from "./ProLock";
 
 const input = "w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2 text-sm";
 
-export default function ReportForm({ id, initialTitle = "", initialSubtitle = "", legacy = false, onDone }: {
+export default function ReportForm({ id, initialTitle = "", initialSubtitle = "", legacy = false, onDone, maxFileMb = 2, proFileMb }: {
   id?: string; initialTitle?: string; initialSubtitle?: string; legacy?: boolean; onDone?: () => void;
+  maxFileMb?: number; proFileMb?: number; // proFileMb is passed only to Free users while billing is live
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -60,8 +62,9 @@ export default function ReportForm({ id, initialTitle = "", initialSubtitle = ""
         </label>
       )}
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="block text-sm font-medium">Excel file (.xlsx, up to 2 MB)
+        <label className="block text-sm font-medium">Excel file (.xlsx, up to {maxFileMb} MB)
           <input name="file" type="file" required accept=".xlsx" className={`${input} mt-1`} />
+          {proFileMb && <span className="block font-normal"><ProHint>Files up to {proFileMb} MB and more rows per sheet.</ProHint></span>}
         </label>
         {(!id || legacy) ? (
           <label className="block text-sm font-medium">{legacy ? "New password" : "Password"} <span className="font-normal text-[var(--mute)]">{legacy ? "(needed: this report used the old encrypted password)" : "(optional, leave blank for a public link)"}</span>
