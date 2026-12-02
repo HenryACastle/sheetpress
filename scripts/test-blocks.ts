@@ -39,6 +39,10 @@ const H = ["Block", "Content", "Options"];
     assert.equal(b[0].type, "bars"); assert.equal(b[0].opts.sort, "desc"); assert.equal(b[0].opts.limit, "200"); assert.equal(b[0].opts.columns, "City,Avg position Sep,Avg position Oct");
     assert.equal(b[1].opts.sort, undefined);
   });
+  await t("links=no turns web addresses into plain text (kept as typed)", () => {
+    const b = parseBlocks(H, [["callout", "Copy https://a.com/x.png", "links=no"], ["text", "See https://a.com", "links=maybe"], ["text", "See https://a.com", "links=yes"]]);
+    assert.equal(b[0].opts.links, "no"); assert.equal(b[1].opts.links, "no"); assert.equal(b[2].opts.links, "yes");
+  });
   await t("config: hidetab keeps a source sheet out of the tab bar (value cleaned, comma list kept)", () => {
     const b = parseBlocks(H, [["config", "", "hidetab=Services, Daily Data; maxwidth=900"]]);
     assert.equal(b[0].opts.hidetab, "Services, Daily Data"); assert.equal(b[0].opts.maxwidth, "900");

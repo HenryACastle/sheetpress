@@ -74,6 +74,7 @@ function clean(type: string, o: Record<string, string>): Record<string, string> 
   set("align", oneOf(o.align ?? "", ["left", "center", "right"]));
   if (o.color) { const c = o.color.toLowerCase(); set("color", COLORS.includes(c) || /^#[0-9a-f]{6}$/.test(c) ? c : undefined); }
   if (o.card) set("card", yes(o.card) ? "yes" : "no");
+  if (o.links) set("links", yes(o.links) ? "yes" : "no");
   set("pad", oneOf(o.pad ?? "", ["none", "sm", "md", "lg"]));
   if (o.hide && yes(o.hide)) set("hide", "yes");
   switch (type) {

@@ -57,6 +57,7 @@ Options are written as `key=value`, separated by semicolons: `width=half; align=
 | card | yes, no | Puts the element in a bordered card. |
 | pad | none, sm, md, lg | Space inside a card. |
 | hide | yes | Keeps the row in the sheet but off the page. Handy for drafts. |
+| links | no | Shows web addresses as plain text instead of clickable links, so people can copy them exactly. Applies to text, list and callout elements. |
 
 ### Elements
 

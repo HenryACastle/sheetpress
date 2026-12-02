@@ -360,7 +360,8 @@ function findSheet(D,name){
   for(var i=0;i<D.sheets.length;i++){var s=D.sheets[i],sn=s.name.toLowerCase();if(s.kind!=='page'&&(sn===n||sn===bare))return s}
   return null;
 }
-function linkify(parent,text){
+function linkify(parent,text,plain){
+  if(plain){parent.appendChild(document.createTextNode(String(text)));return}
   String(text).split(/(https:\/\/[^\s<>"']+)/).forEach(function(part,i){
     if(i%2){var a=el('a',null,part.replace(/^https:\/\/(www\.)?/,''));a.href=part;a.target='_blank';a.rel='noopener noreferrer';parent.appendChild(a)}
     else if(part)parent.appendChild(document.createTextNode(part));
@@ -392,7 +393,7 @@ function tilesFrom(rows,cols){
 function blockView(b,D,go){
   var o=b.opts||{},t=b.type,x=null;
   if(t==='heading'){x=el('h'+(o.level||2),'pg-h',b.text);paint(x,o.color)}
-  else if(t==='text'){x=el('div','pg-t'+(o.size?' '+o.size:'')+(o.muted==='yes'?' muted':''));linkify(x,b.text);paint(x,o.color)}
+  else if(t==='text'){x=el('div','pg-t'+(o.size?' '+o.size:'')+(o.muted==='yes'?' muted':''));linkify(x,b.text,o.links==='no');paint(x,o.color)}
   else if(t==='image'){
     x=el('img','pg-i'+(o.round==='yes'?' round':''));x.src=b.text;x.alt=o.alt||'';x.referrerPolicy='no-referrer';x.loading='lazy';
     if(o.height){x.style.height=o.height+'px';x.style.width='100%';x.style.objectFit=o.fit||'cover'}
@@ -452,11 +453,11 @@ function blockView(b,D,go){
   else if(t==='list'){
     var items=b.text.split(/\n|;/).map(function(i){return i.trim()}).filter(Boolean);
     x=el(o.style==='number'?'ol':'ul','pg-l'+(o.style==='check'?' check':''));
-    items.forEach(function(i){var li=el('li');linkify(li,i);x.appendChild(li)});paint(x,o.color);
+    items.forEach(function(i){var li=el('li');linkify(li,i,o.links==='no');x.appendChild(li)});paint(x,o.color);
   }
   else if(t==='callout'){
     x=el('div','callout'+(o.tone?' '+o.tone:''));if(o.title)x.appendChild(el('b',null,o.title));
-    var p=el('div','pg-t');linkify(p,b.text);x.appendChild(p);
+    var p=el('div','pg-t');linkify(p,b.text,o.links==='no');x.appendChild(p);
   }
   else if(t==='divider'){x=el('hr','pg-hr')}
   else if(t==='spacer'){x=el('div');x.style.height=(o.height||24)+'px'}
