@@ -66,7 +66,7 @@ Options are written as `key=value`, separated by semicolons: `width=half; align=
 | heading (also h1, h2, h3, title) | The heading text | level=1, 2 or 3 (default 2) |
 | text (also paragraph) | The paragraph. Line breaks are kept and https:// links become clickable. | size=sm, md, lg, xl; muted=yes |
 | image (also img, photo) | An https:// image address | alt=description; height=40 to 900 (pixels); fit=cover or contain; round=yes; link=https://... |
-| button (also link, cta) | The button label | link=https://... to open a site, or tab=Sheet name to jump to another tab; style=solid or outline |
+| button (also link, cta) | The button label | link=https://... to open a site, or tab=Sheet name to jump to another tab, or section=Heading text to scroll to that heading on the same page (section=top goes to the top); style=solid or outline |
 | kpi (also kpis, tiles, metrics) | The name of a sheet. Its rows become tiles (label, value, note). | cols=1 to 6; limit=number of tiles |
 | stat (also metric) | The label of a single number | value=1,250; note=up 8% |
 | table (also grid, data) | The name of a sheet | limit=rows to show; columns=Name,Price (which columns, in order); search=yes; title=heading above |

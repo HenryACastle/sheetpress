@@ -43,6 +43,10 @@ const H = ["Block", "Content", "Options"];
     const b = parseBlocks(H, [["callout", "Copy https://a.com/x.png", "links=no"], ["text", "See https://a.com", "links=maybe"], ["text", "See https://a.com", "links=yes"]]);
     assert.equal(b[0].opts.links, "no"); assert.equal(b[1].opts.links, "no"); assert.equal(b[2].opts.links, "yes");
   });
+  await t("button: section scrolls to a heading on the same page", async () => {
+    const b = parseBlocks(H, [["button", "Go", "section=Before & After Slider"]]);
+    assert.equal(b[0].opts.section, "Before & After Slider");
+  });
   await t("config: hidetab keeps a source sheet out of the tab bar (value cleaned, comma list kept)", () => {
     const b = parseBlocks(H, [["config", "", "hidetab=Services, Daily Data; maxwidth=900"]]);
     assert.equal(b[0].opts.hidetab, "Services, Daily Data"); assert.equal(b[0].opts.maxwidth, "900");

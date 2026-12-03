@@ -81,7 +81,7 @@ function clean(type: string, o: Record<string, string>): Record<string, string> 
     case "heading": set("level", String(num(o.level ?? "", 1, 3) ?? 2)); break;
     case "text": set("size", oneOf(o.size ?? "", ["sm", "md", "lg", "xl"])); if (o.muted) set("muted", yes(o.muted) ? "yes" : "no"); break;
     case "image": set("alt", (o.alt ?? "").slice(0, 160)); set("link", https(o.link ?? "")); set("height", String(num(o.height ?? "", 40, 900) ?? "") || undefined); set("fit", oneOf(o.fit ?? "", ["cover", "contain"])); if (o.round) set("round", yes(o.round) ? "yes" : "no"); break;
-    case "button": set("link", https(o.link ?? "")); set("tab", (o.tab ?? "").slice(0, 60)); set("style", oneOf(o.style ?? "", ["solid", "outline"])); break;
+    case "button": set("link", https(o.link ?? "")); set("tab", (o.tab ?? "").slice(0, 60)); set("section", (o.section ?? "").slice(0, 100)); set("style", oneOf(o.style ?? "", ["solid", "outline"])); break;
     case "kpi": set("cols", String(num(o.cols ?? o.columns ?? "", 1, 6) ?? "") || undefined); set("limit", String(num(o.limit ?? "", 1, 60) ?? "") || undefined); break;
     case "stat": set("value", (o.value ?? "").slice(0, 40)); set("note", (o.note ?? "").slice(0, 120)); break;
     case "table": set("limit", String(num(o.limit ?? "", 1, 500) ?? "") || undefined); set("columns", (o.columns ?? "").slice(0, 300)); if (o.search) set("search", yes(o.search) ? "yes" : "no"); set("title", (o.title ?? "").slice(0, 100)); break;
