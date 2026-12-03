@@ -49,7 +49,7 @@ export async function connectDomain(userId: string, reportId: string, input: str
   if (rep.customDomain) throw new DomainError("This report already has a domain. Remove it first to connect a different one.");
 
   const [{ n }] = await db().select({ n: sql<number>`count(*)::int` }).from(reports).where(and(eq(reports.userId, userId), isNotNull(reports.customDomain)));
-  if (!canAddDomain(n, limits)) throw new DomainError(limits.label === "Free" ? `The free plan includes ${limits.maxCustomDomains} custom domain. Remove the existing one to connect another, or upgrade to Pro.` : `The Pro plan includes ${limits.maxCustomDomains} custom domains. Remove one to connect another.`);
+  if (!canAddDomain(n, limits)) throw new DomainError(limits.label === "Free" ? `The free plan includes ${limits.maxCustomDomains} custom domains. Remove one to connect another, or upgrade to Pro.` : `The Pro plan includes ${limits.maxCustomDomains} custom domains. Remove one to connect another.`);
 
   // Someone else may already hold a claim on this name.
   const [other] = await db().select({ id: reports.id, userId: reports.userId, verified: reports.domainVerified, claimedAt: reports.domainClaimedAt })

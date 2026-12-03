@@ -19,7 +19,7 @@ export const FREE: Limits = {
   maxSheets: 10,
   maxColumns: 40,
   maxFileBytes: 2 * 1024 * 1024,
-  maxCustomDomains: 1,
+  maxCustomDomains: 3,
   hideBadge: false,
 };
 

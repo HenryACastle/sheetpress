@@ -151,7 +151,7 @@ export default function Home() {
               <p className="mt-1 text-3xl font-bold">$0</p>
               <ul className="mt-4 space-y-2 text-sm text-[var(--mute)]">
                 <li>{FREE.maxReports} reports</li><li>Up to {FREE.maxRowsPerSheet.toLocaleString()} rows per sheet</li>
-                <li>Password protection</li><li>Update in place</li><li>{SITE_HOST}/r/your-name</li>{CUSTOM_DOMAINS_LIVE && <li>1 custom domain</li>}<li>&ldquo;Built with SheetPress&rdquo; footer</li>
+                <li>Password protection</li><li>Update in place</li><li>{SITE_HOST}/r/your-name</li>{CUSTOM_DOMAINS_LIVE && <li>{FREE.maxCustomDomains} custom domains</li>}<li>&ldquo;Built with SheetPress&rdquo; footer</li>
               </ul>
               <Link href={cta} className="mt-6 block rounded-lg bg-[var(--accent)] px-4 py-2.5 text-center font-semibold text-white hover:bg-[var(--accent-hover)]">Start free</Link>
             </div>

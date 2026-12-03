@@ -38,7 +38,7 @@ t("sheet and column limits follow the plan", () => {
   assert.equal(validateSheets([sheet(1, 41)], PRO).length, 1);
 });
 t("custom domain count follows the plan", () => {
-  assert.equal(canAddDomain(0), true); assert.equal(canAddDomain(1), false); assert.equal(canAddDomain(1, FREE), false);
+  assert.equal(canAddDomain(0), true); assert.equal(canAddDomain(2), true); assert.equal(canAddDomain(3), false); assert.equal(canAddDomain(3, FREE), false);
   assert.equal(canAddDomain(4, PRO), true); assert.equal(canAddDomain(5, PRO), false);
 });
 console.log(`\nplans: ${pass} passed`);
