@@ -1,4 +1,5 @@
 import type { Limits } from "@/lib/plans";
+import SamplePicker from "./SamplePicker";
 
 const steps = [
   ["Get a workbook", "Use your own .xlsx, or start from a sample below."],
@@ -21,12 +22,7 @@ export default function WelcomeGuide({ greeting, limits }: { greeting: boolean; 
           </li>
         ))}
       </ol>
-      <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-        <span className="font-semibold">No workbook handy?</span>
-        <a href="/examples/q4-site-rollout.xlsx" download className="text-[var(--accent)] underline underline-offset-2">Download a status report sample</a>
-        <a href="/examples/team-directory.xlsx" download className="text-[var(--accent)] underline underline-offset-2">Download a directory sample</a>
-        <a href="/r/demo-q4-site-rollout" target="_blank" rel="noopener" className="text-[var(--accent)] underline underline-offset-2">See what it becomes</a>
-      </div>
+      <SamplePicker />
     </section>
   );
 }
