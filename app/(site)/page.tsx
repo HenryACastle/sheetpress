@@ -163,7 +163,7 @@ export default function Home() {
                 <ul className="mt-4 space-y-2 text-sm text-[var(--mute)]">
                   <li>{PRO.maxReports} reports</li><li>Up to {PRO.maxRowsPerSheet.toLocaleString()} rows per sheet</li><li>Files up to {mb(PRO.maxFileBytes)}</li><li>{PRO.maxCustomDomains} custom domains</li><li>No &ldquo;Built with SheetPress&rdquo; line</li><li>Everything in Free</li>
                 </ul>
-                <Link href="/app/upgrade" className="mt-6 block rounded-lg bg-[var(--accent)] px-4 py-2.5 text-center font-semibold text-white hover:bg-[var(--accent-hover)]">Get Pro</Link>
+                <Link href="/app/account" className="mt-6 block rounded-lg bg-[var(--accent)] px-4 py-2.5 text-center font-semibold text-white hover:bg-[var(--accent-hover)]">Get Pro</Link>
               </div>
             ) : (
               <div className="rounded-xl border border-dashed border-[var(--line)] p-6">

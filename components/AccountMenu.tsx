@@ -1,5 +1,6 @@
 "use client";
 import { useClerk, useUser } from "@clerk/nextjs";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 // Account button for the signed-in header. Replaces Clerk's stock <UserButton/> (a purple placeholder
@@ -52,6 +53,7 @@ export default function AccountMenu() {
             {email && <p className="truncate text-xs text-[var(--mute)]">{email}</p>}
           </div>
           <button role="menuitem" type="button" onClick={() => { setOpen(false); openUserProfile(); }} className="block w-full px-4 py-2.5 text-left text-sm hover:bg-[var(--bg)] focus-visible:bg-[var(--bg)] focus-visible:outline-none">Manage account</button>
+          <Link role="menuitem" href="/app/account" onClick={() => setOpen(false)} className="block w-full px-4 py-2.5 text-left text-sm hover:bg-[var(--bg)] focus-visible:bg-[var(--bg)] focus-visible:outline-none">Plan and billing</Link>
           <button role="menuitem" type="button" onClick={() => { setOpen(false); signOut({ redirectUrl: "/" }); }} className="block w-full px-4 py-2.5 text-left text-sm hover:bg-[var(--bg)] focus-visible:bg-[var(--bg)] focus-visible:outline-none">Sign out</button>
         </div>
       )}

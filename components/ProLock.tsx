@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export const UPGRADE_HREF = "/app/upgrade";
+export const UPGRADE_HREF = "/app/account";
 
 export function ProBadge() {
   return <span className="rounded bg-[var(--accent-tint)] px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-[var(--accent)]">Pro</span>;

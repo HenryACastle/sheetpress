@@ -39,7 +39,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         <section className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-5">
           {firstRun ? <h2 className="text-xl font-bold">Publish a report</h2> : <h1 className="text-xl font-bold">Publish a report</h1>}
           <p className="mb-4 mt-1 text-sm text-[var(--mute)]">
-            Each sheet becomes a tab. Name a sheet <b>Summary</b> for KPI tiles, start it with <b>Chart </b> for a line graph, or add a <b>Settings</b> sheet for your logo and colours. {list.length} of {limits.maxReports} {limits.label.toLowerCase()} reports used.{BILLING_LIVE && free && <> <Link href="/app/upgrade" className="underline">Upgrade to Pro</Link> for more.</>}
+            Each sheet becomes a tab. Name a sheet <b>Summary</b> for KPI tiles, start it with <b>Chart </b> for a line graph, or add a <b>Settings</b> sheet for your logo and colours. {list.length} of {limits.maxReports} {limits.label.toLowerCase()} reports used.{BILLING_LIVE && free && <> <Link href="/app/account" className="underline">Upgrade to Pro</Link> for more.</>}
           </p>
           {full ? (nudge ? (
             <ProLock title="More reports" note={`You are using all ${limits.maxReports} free reports. Pro includes ${PRO.maxReports}. You can also delete a report to publish another.`}><ReportForm /></ProLock>
