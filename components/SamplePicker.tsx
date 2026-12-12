@@ -8,12 +8,12 @@ type Sample = { id: string; title: string; blurb: string; goodFor: string; file:
 export const SAMPLES: Sample[] = [
   {
     id: "status", title: "Status report", goodFor: "Project updates, client progress, SEO reports",
-    blurb: "Headline tiles, colored status chips, a breakdown bar, progress bars and a searchable table.",
+    blurb: "Status chips, progress bars and a searchable table. The headline tiles are formulas over your data.",
     file: "/examples/q4-site-rollout.xlsx", preview: "/examples/preview-status-report.jpg", live: "/r/demo-q4-site-rollout", publishTitle: "Q4 Site Rollout (sample)",
   },
   {
     id: "directory", title: "Team directory", goodFor: "Staff lists, price lists, event schedules",
-    blurb: "A searchable, sortable list with filters by team and location and clickable profile links.",
+    blurb: "A searchable, sortable list. Headcount, teams and \"joined this year\" are formulas over the table.",
     file: "/examples/team-directory.xlsx", preview: "/examples/preview-team-directory.jpg", live: "/r/demo-team-directory", publishTitle: "Team Directory (sample)",
   },
 ];
@@ -79,7 +79,7 @@ export default function SamplePicker() {
         <a href={s.live} target="_blank" rel="noopener" className={`${btn} border border-[var(--line)] bg-white hover:bg-[var(--bg)]`}>Open live example</a>
         <a href={s.file} download className="text-sm text-[var(--accent)] underline underline-offset-2">Download the .xlsx instead</a>
       </div>
-      <p className="mt-2 text-xs text-[var(--mute)]">Publishing creates a real report with fictional data on your account. It counts toward your report limit, and you can delete or replace it any time.</p>
+      <p className="mt-2 text-xs text-[var(--mute)]">Publishing creates a real report with fictional data on your account. It counts toward your report limit, and you can delete or replace it any time. To see the numbers move: download the .xlsx, change the data table in Excel, save, and upload it to the same report.</p>
       {error && <p role="alert" className="mt-2 text-sm text-[var(--warn)]">{error}</p>}
     </fieldset>
   );
